@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+app/uploads/*
+!app/uploads/.gitkeep
+*.log
+.DS_Store
+*.pdf
+.replit
+replit.nix

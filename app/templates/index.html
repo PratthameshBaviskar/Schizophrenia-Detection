@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Upload EEG Data - EEG Schizophrenia Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-card {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .file-upload-area {
+        border: 2px dashed #3498db;
+        border-radius: 10px;
+        padding: 3rem 2rem;
+        text-align: center;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .file-upload-area:hover {
+        background-color: #e9ecef;
+        border-color: #2980b9;
+    }
+    
+    .file-upload-area.drag-over {
+        background-color: #d4edff;
+        border-color: #2980b9;
+    }
+    
+    .upload-icon {
+        font-size: 3rem;
+        color: #3498db;
+        margin-bottom: 1rem;
+    }
+    
+    .info-box {
+        background-color: #e8f4f8;
+        border-left: 4px solid #3498db;
+        padding: 1rem;
+        margin-top: 1.5rem;
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="upload-card">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Upload EEG Data for Analysis</h4>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    
+                    <!-- Patient Information -->
+                    <div class="mb-4">
+                        <h5 class="mb-3">Patient Information</h5>
+                        
+                        <div class="mb-3">
+                            <label for="patient_name" class="form-label">Patient Name</label>
+                            <input type="text" class="form-control" id="patient_name" name="patient_name" 
+                                   placeholder="Enter patient name" required>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="patient_age" class="form-label">Age</label>
+                                <input type="number" class="form-control" id="patient_age" name="patient_age" 
+                                       placeholder="Enter age" min="1" max="120" required>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="patient_gender" class="form-label">Gender</label>
+                                <select class="form-select" id="patient_gender" name="patient_gender" required>
+                                    <option value="">Select gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- File Upload -->
+                    <div class="mb-4">
+                        <h5 class="mb-3">EEG Data File</h5>
+                        
+                        <div class="file-upload-area" id="dropArea">
+                            <div class="upload-icon">📊</div>
+                            <h5>Drag & drop your EEG file here</h5>
+                            <p class="text-muted">or click to browse</p>
+                            <input type="file" class="form-control d-none" id="eeg_file" name="eeg_file" 
+                                   accept=".csv,.edf,.bdf" required>
+                            <p class="text-muted small mb-0 mt-2">Supported formats: CSV, EDF, BDF (Max 16 MB)</p>
+                        </div>
+                        
+                        <div id="fileInfo" class="mt-3 d-none">
+                            <div class="alert alert-success">
+                                <strong>File selected:</strong> <span id="fileName"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <span id="btnText">🔬 Analyze EEG Data</span>
+                            <span id="btnSpinner" class="d-none">
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                Processing...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Information Box -->
+                <div class="info-box">
+                    <h6><strong>ℹ️ What happens next?</strong></h6>
+                    <ul class="mb-0 small">
+                        <li>Your EEG file will be analyzed using advanced signal processing</li>
+                        <li>Frequency bands (Delta, Theta, Alpha, Beta, Gamma) will be extracted</li>
+                        <li>A machine learning model will assess schizophrenia risk indicators</li>
+                        <li>You'll receive a detailed report with visualizations and recommendations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sample Data Info -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6>📁 Need sample data?</h6>
+                <p class="small mb-0">
+                    Don't have an EEG file? You can generate sample CSV data with these Python libraries or 
+                    use publicly available EEG datasets. The file should contain time-series EEG signal data.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // File upload handling
+    const dropArea = document.getElementById('dropArea');
+    const fileInput = document.getElementById('eeg_file');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+    
+    // Click to upload
+    dropArea.addEventListener('click', () => fileInput.click());
+    
+    // Drag and drop events
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => {
+            dropArea.classList.add('drag-over');
+        });
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => {
+            dropArea.classList.remove('drag-over');
+        });
+    });
+    
+    dropArea.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+        handleFiles(files);
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
+    
+    function handleFiles(files) {
+        if (files.length > 0) {
+            fileName.textContent = files[0].name;
+            fileInfo.classList.remove('d-none');
+        }
+    }
+    
+    // Form submission
+    uploadForm.addEventListener('submit', () => {
+        btnText.classList.add('d-none');
+        btnSpinner.classList.remove('d-none');
+        submitBtn.disabled = true;
+    });
+</script>
+{% endblock %}

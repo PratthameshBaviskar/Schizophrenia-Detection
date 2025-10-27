@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - EEG Schizophrenia Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .risk-badge {
+        font-size: 1.2rem;
+        padding: 0.5rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 600;
+    }
+    
+    .risk-low {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .risk-moderate {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .risk-high {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 1.5rem;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin-top: 0.5rem;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin-bottom: 1rem;
+    }
+    
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        
+        .chart-container {
+            page-break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container results-container">
+    <!-- Header -->
+    <div class="text-center mb-4">
+        <h2>EEG Analysis Results</h2>
+        <p class="text-muted">Schizophrenia Risk Assessment Report</p>
+    </div>
+    
+    <!-- Patient Information -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Patient Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>Name:</strong> {{ patient.name }}
+                </div>
+                <div class="col-md-2">
+                    <strong>Age:</strong> {{ patient.age }}
+                </div>
+                <div class="col-md-2">
+                    <strong>Gender:</strong> {{ patient.gender }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Analysis Date:</strong> {{ patient.date }}
+                </div>
+                <div class="col-md-2">
+                    <strong>Duration:</strong> {{ "%.1f"|format(preprocessed.duration) }}s
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Key Results -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <p class="stat-value">{{ analysis.probability }}%</p>
+                <p class="stat-label">Risk Probability</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <p class="stat-value">{{ analysis.confidence }}%</p>
+                <p class="stat-label">Model Confidence</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="stat-value" style="font-size: 1.5rem;">
+                    {% if analysis.severity == "Low Risk" %}
+                        <span class="risk-badge risk-low">{{ analysis.severity }}</span>
+                    {% elif analysis.severity == "Moderate Risk" %}
+                        <span class="risk-badge risk-moderate">{{ analysis.severity }}</span>
+                    {% else %}
+                        <span class="risk-badge risk-high">{{ analysis.severity }}</span>
+                    {% endif %}
+                </div>
+                <p class="stat-label">Risk Level</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Clinical Interpretation -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Clinical Interpretation</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-0">{{ analysis.interpretation }}</p>
+        </div>
+    </div>
+    
+    <!-- EEG Signal Visualization -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">EEG Signal Waveform</h5>
+        </div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="signalChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Frequency Band Analysis -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Frequency Band Power Distribution</h5>
+        </div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="bandChart"></canvas>
+            </div>
+            
+            <!-- Band Power Table -->
+            <div class="table-responsive mt-3">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Frequency Band</th>
+                            <th>Frequency Range</th>
+                            <th>Power (μV²)</th>
+                            <th>Relative Power</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for band, power in analysis.band_powers.items() %}
+                        <tr>
+                            <td><strong>{{ band }}</strong></td>
+                            <td>
+                                {% if band == "Delta" %}0.5 - 4 Hz
+                                {% elif band == "Theta" %}4 - 8 Hz
+                                {% elif band == "Alpha" %}8 - 13 Hz
+                                {% elif band == "Beta" %}13 - 30 Hz
+                                {% elif band == "Gamma" %}30 - 50 Hz
+                                {% endif %}
+                            </td>
+                            <td>{{ "%.2e"|format(power) }}</td>
+                            <td>{{ "%.1f"|format(analysis.normalized_bands[band] * 100) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Power Spectrum -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Power Spectrum Analysis</h5>
+        </div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="spectrumChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="card no-print">
+        <div class="card-body text-center">
+            <a href="{{ url_for('download_report') }}" class="btn btn-primary btn-lg me-2">
+                📄 Download PDF Report
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">
+                🔄 Analyze Another File
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-secondary btn-lg">
+                🖨️ Print Results
+            </button>
+        </div>
+    </div>
+    
+    <!-- Disclaimer -->
+    <div class="alert alert-warning mt-3" role="alert">
+        <strong>⚠️ Important Disclaimer:</strong> This analysis is for research and educational purposes only. 
+        Results should be interpreted by qualified healthcare professionals and should not be used as the sole 
+        basis for clinical diagnosis. Schizophrenia diagnosis requires comprehensive evaluation by trained psychiatrists.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Fetch chart data from API
+    fetch('/api/chart_data')
+        .then(response => response.json())
+        .then(data => {
+            // Signal Waveform Chart
+            const signalCtx = document.getElementById('signalChart').getContext('2d');
+            new Chart(signalCtx, {
+                type: 'line',
+                data: {
+                    labels: data.signal.time,
+                    datasets: [{
+                        label: 'EEG Signal',
+                        data: data.signal.amplitude,
+                        borderColor: '#2c3e50',
+                        borderWidth: 1,
+                        fill: false,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Time (seconds)' },
+                            ticks: { maxTicksLimit: 10 }
+                        },
+                        y: {
+                            title: { display: true, text: 'Amplitude (μV)' }
+                        }
+                    }
+                }
+            });
+            
+            // Band Power Chart
+            const bandCtx = document.getElementById('bandChart').getContext('2d');
+            new Chart(bandCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.bands.labels,
+                    datasets: [{
+                        label: 'Power (μV²)',
+                        data: data.bands.values,
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.7)',
+                            'rgba(46, 204, 113, 0.7)',
+                            'rgba(155, 89, 182, 0.7)',
+                            'rgba(241, 196, 15, 0.7)',
+                            'rgba(231, 76, 60, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgb(52, 152, 219)',
+                            'rgb(46, 204, 113)',
+                            'rgb(155, 89, 182)',
+                            'rgb(241, 196, 15)',
+                            'rgb(231, 76, 60)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Power (μV²)' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Frequency Band' }
+                        }
+                    }
+                }
+            });
+            
+            // Power Spectrum Chart
+            const spectrumCtx = document.getElementById('spectrumChart').getContext('2d');
+            new Chart(spectrumCtx, {
+                type: 'line',
+                data: {
+                    labels: data.spectrum.frequencies,
+                    datasets: [{
+                        label: 'Power',
+                        data: data.spectrum.power,
+                        borderColor: '#2c3e50',
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderWidth: 2,
+                        fill: true,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Frequency (Hz)' },
+                            ticks: { maxTicksLimit: 10 }
+                        },
+                        y: {
+                            title: { display: true, text: 'Power' }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error loading chart data:', error));
+</script>
+{% endblock %}
