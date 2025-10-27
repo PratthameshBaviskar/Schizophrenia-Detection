@@ -1,0 +1,86 @@
+Project Goal:
+Build a fully functional Schizophrenia Detection Web App using EEG dataset analysis. The app should:
+
+Allow users to upload EEG data files (CSV or .edf format).
+
+Preprocess and visualize EEG signals (e.g., power bands, frequency spectrum).
+
+Use a pre-trained deep learning model (CNN or LSTM) to predict schizophrenia likelihood.
+
+Display a dashboard with analysis results:
+
+Predicted probability (e.g., 0–100%)
+
+Severity level (Mild, Moderate, Severe)
+
+Graphs (signal waveform, frequency bands, brain activity map if available)
+
+Generate a printable PDF report summarizing:
+
+Patient info (entered by user)
+
+Analysis overview
+
+Prediction score and severity
+
+Recommendations (auto-generated)
+
+Include a clean, responsive UI built with Flask + Bootstrap/Tailwind (or Streamlit if simpler).
+
+Ensure the backend handles file upload, model inference, and PDF generation.
+
+Include clear directory structure:
+
+/app
+  /static
+  /templates
+  /models
+  /uploads
+  main.py
+  model_inference.py
+  preprocess.py
+  report_generator.py
+
+
+The AI should write complete working code for all main components (backend + minimal frontend) within one generation, ready to run on Replit.
+
+Use placeholder EEG model (random classifier or simple CNN trained on dummy data) so app runs without requiring large datasets.
+
+Make sure the output includes setup instructions (dependencies, requirements.txt, and run command).
+
+Keep all file paths relative and cross-platform compatible.
+
+Once built, test it locally (simulate prediction using sample EEG file).
+
+Add a "Download Report" button on the results page.
+
+Ensure good visual design (black-and-white theme for print readability).
+
+Tech Stack:
+
+Python (Flask or Streamlit)
+
+TensorFlow or PyTorch (lightweight model)
+
+Matplotlib / Plotly for graphs
+
+ReportLab or WeasyPrint for PDF report generation
+
+Important:
+Optimize for token efficiency — avoid unnecessary model training; instead, simulate predictions logically to demonstrate full app flow.
+
+Deliverables:
+
+Complete runnable app code (backend + UI).
+
+requirements.txt file.
+
+Instructions to run locally or in Replit.
+
+Extra details:
+
+Include comments in each file explaining its function.
+
+Use dummy EEG CSV data for demo (generate synthetic signals if needed).
+
+Focus on clarity, modularity, and visual quality of output and reports.
