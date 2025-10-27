@@ -1,152 +1,505 @@
 {% extends "base.html" %}
 
-{% block title %}Upload EEG Data - EEG Schizophrenia Detection{% endblock %}
+{% block title %}COGNISCAN PRO - Home{% endblock %}
 
 {% block extra_css %}
 <style>
-    .upload-card {
+    .dashboard-header {
+        text-align: center;
+        padding: 2rem 1rem 1rem 1rem;
+    }
+    
+    .brand-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .brand-title .pro {
+        color: var(--cyan-primary);
+    }
+    
+    .brand-subtitle {
+        color: var(--cyan-primary);
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+    }
+    
+    .brain-container {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        margin: 2rem auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .brain-glow {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(255, 107, 53, 0.3) 0%, rgba(255, 0, 110, 0.2) 50%, transparent 70%);
+        filter: blur(40px);
+        animation: pulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.6; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .brain-svg {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        z-index: 1;
+    }
+    
+    .dashboard-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin: 1rem auto;
+        max-width: 1200px;
+        padding: 0 1rem;
+    }
+    
+    .info-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(0, 217, 255, 0.15);
+        border-radius: 16px;
+        padding: 2rem;
+    }
+    
+    .info-card h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        color: var(--text-secondary);
+    }
+    
+    .risk-indicator {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .risk-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #ff6b35 0%, #ff006e 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+    }
+    
+    .risk-text h4 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .risk-status {
+        color: #ff6b35;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .datasets-info {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+    
+    .datasets-info strong {
+        color: var(--text-primary);
+        font-size: 1.3rem;
+        display: block;
+    }
+    
+    .marker-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .marker-list li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(139, 157, 195, 0.1);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+    
+    .marker-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .marker-list li::before {
+        content: "•";
+        color: var(--cyan-primary);
+        font-weight: bold;
+        display: inline-block;
+        width: 1em;
+        margin-right: 0.5rem;
+    }
+    
+    .strategies-card {
+        max-width: 800px;
+        margin: 1rem auto;
+        padding: 0 1rem;
+    }
+    
+    .strategies-card h3 {
+        color: var(--green-accent);
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+    
+    .strategies-list {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+    
+    .strategies-list li {
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+    
+    .strategies-list li::before {
+        content: "•";
+        color: var(--green-accent);
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+    
+    .scan-button-container {
+        text-align: center;
+        margin: 2rem auto;
+        padding: 0 1rem 2rem 1rem;
+    }
+    
+    .upload-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 22, 40, 0.95);
+        z-index: 2000;
+        overflow-y: auto;
+        padding: 2rem 1rem;
+    }
+    
+    .upload-modal.active {
+        display: block;
+    }
+    
+    .modal-content {
+        background: var(--bg-card);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: 16px;
         max-width: 700px;
         margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .modal-header h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .close-modal {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 2rem;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+    
+    .close-modal:hover {
+        color: var(--text-primary);
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--bg-card-light);
+        border: 1px solid rgba(139, 157, 195, 0.2);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--cyan-primary);
+        box-shadow: 0 0 0 3px var(--cyan-glow);
     }
     
     .file-upload-area {
-        border: 2px dashed #3498db;
-        border-radius: 10px;
+        border: 2px dashed rgba(0, 217, 255, 0.3);
+        border-radius: 12px;
         padding: 3rem 2rem;
         text-align: center;
-        background-color: #f8f9fa;
-        transition: all 0.3s ease;
+        background: var(--bg-card-light);
+        transition: all 0.3s;
         cursor: pointer;
     }
     
     .file-upload-area:hover {
-        background-color: #e9ecef;
-        border-color: #2980b9;
+        border-color: var(--cyan-primary);
+        background: rgba(0, 217, 255, 0.05);
     }
     
     .file-upload-area.drag-over {
-        background-color: #d4edff;
-        border-color: #2980b9;
+        border-color: var(--cyan-primary);
+        background: rgba(0, 217, 255, 0.1);
     }
     
     .upload-icon {
         font-size: 3rem;
-        color: #3498db;
         margin-bottom: 1rem;
     }
     
-    .info-box {
-        background-color: #e8f4f8;
-        border-left: 4px solid #3498db;
-        padding: 1rem;
-        margin-top: 1.5rem;
-        border-radius: 5px;
+    @media (max-width: 768px) {
+        .dashboard-cards {
+            grid-template-columns: 1fr;
+        }
+        
+        .strategies-list {
+            grid-template-columns: 1fr;
+        }
+        
+        .brand-title {
+            font-size: 2rem;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="upload-card">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="mb-0">Upload EEG Data for Analysis</h4>
-            </div>
-            <div class="card-body">
-                <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
-                    
-                    <!-- Patient Information -->
-                    <div class="mb-4">
-                        <h5 class="mb-3">Patient Information</h5>
-                        
-                        <div class="mb-3">
-                            <label for="patient_name" class="form-label">Patient Name</label>
-                            <input type="text" class="form-control" id="patient_name" name="patient_name" 
-                                   placeholder="Enter patient name" required>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="patient_age" class="form-label">Age</label>
-                                <input type="number" class="form-control" id="patient_age" name="patient_age" 
-                                       placeholder="Enter age" min="1" max="120" required>
-                            </div>
-                            
-                            <div class="col-md-6 mb-3">
-                                <label for="patient_gender" class="form-label">Gender</label>
-                                <select class="form-select" id="patient_gender" name="patient_gender" required>
-                                    <option value="">Select gender</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <hr>
-                    
-                    <!-- File Upload -->
-                    <div class="mb-4">
-                        <h5 class="mb-3">EEG Data File</h5>
-                        
-                        <div class="file-upload-area" id="dropArea">
-                            <div class="upload-icon">📊</div>
-                            <h5>Drag & drop your EEG file here</h5>
-                            <p class="text-muted">or click to browse</p>
-                            <input type="file" class="form-control d-none" id="eeg_file" name="eeg_file" 
-                                   accept=".csv,.edf,.bdf" required>
-                            <p class="text-muted small mb-0 mt-2">Supported formats: CSV, EDF, BDF (Max 16 MB)</p>
-                        </div>
-                        
-                        <div id="fileInfo" class="mt-3 d-none">
-                            <div class="alert alert-success">
-                                <strong>File selected:</strong> <span id="fileName"></span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Submit Button -->
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
-                            <span id="btnText">🔬 Analyze EEG Data</span>
-                            <span id="btnSpinner" class="d-none">
-                                <span class="spinner-border spinner-border-sm me-2"></span>
-                                Processing...
-                            </span>
-                        </button>
-                    </div>
-                </form>
-                
-                <!-- Information Box -->
-                <div class="info-box">
-                    <h6><strong>ℹ️ What happens next?</strong></h6>
-                    <ul class="mb-0 small">
-                        <li>Your EEG file will be analyzed using advanced signal processing</li>
-                        <li>Frequency bands (Delta, Theta, Alpha, Beta, Gamma) will be extracted</li>
-                        <li>A machine learning model will assess schizophrenia risk indicators</li>
-                        <li>You'll receive a detailed report with visualizations and recommendations</li>
-                    </ul>
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1 class="brand-title">COGNISCAN <span class="pro">PRO</span></h1>
+        <p class="brand-subtitle">Neurological Insights & Wellness</p>
+    </div>
+    
+    <!-- Brain Graphic -->
+    <div class="brain-container">
+        <div class="brain-glow"></div>
+        <svg class="brain-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Head Outline -->
+            <path d="M 100 40 Q 130 40, 140 70 Q 145 90, 140 110 Q 135 130, 130 150 Q 125 170, 100 180 Q 75 170, 70 150 Q 65 130, 60 110 Q 55 90, 60 70 Q 70 40, 100 40" 
+                  fill="none" stroke="url(#blueGradient)" stroke-width="2"/>
+            
+            <!-- Brain Left Hemisphere -->
+            <path d="M 85 60 Q 70 65, 70 80 Q 70 95, 75 110 Q 80 125, 90 135" 
+                  fill="none" stroke="url(#orangeGradient)" stroke-width="3" opacity="0.8"/>
+            <path d="M 85 70 Q 75 75, 75 85 Q 75 95, 80 105" 
+                  fill="none" stroke="url(#orangeGradient)" stroke-width="2" opacity="0.6"/>
+            
+            <!-- Brain Right Hemisphere -->
+            <path d="M 115 60 Q 130 65, 130 80 Q 130 95, 125 110 Q 120 125, 110 135" 
+                  fill="none" stroke="url(#pinkGradient)" stroke-width="3" opacity="0.8"/>
+            <path d="M 115 70 Q 125 75, 125 85 Q 125 95, 120 105" 
+                  fill="none" stroke="url(#pinkGradient)" stroke-width="2" opacity="0.6"/>
+            
+            <!-- Neural Connections -->
+            <circle cx="80" cy="75" r="3" fill="url(#cyanGradient)" opacity="0.8">
+                <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="90" cy="90" r="3" fill="url(#cyanGradient)" opacity="0.8">
+                <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2.5s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="110" cy="90" r="3" fill="url(#cyanGradient)" opacity="0.8">
+                <animate attributeName="opacity" values="0.5;1;0.5" dur="2.2s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="120" cy="75" r="3" fill="url(#cyanGradient)" opacity="0.8">
+                <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/>
+            </circle>
+            
+            <!-- Connecting Lines -->
+            <line x1="80" y1="75" x2="90" y2="90" stroke="url(#cyanGradient)" stroke-width="1" opacity="0.4"/>
+            <line x1="110" y1="90" x2="120" y2="75" stroke="url(#cyanGradient)" stroke-width="1" opacity="0.4"/>
+            <line x1="90" y1="90" x2="110" y2="90" stroke="url(#cyanGradient)" stroke-width="1" opacity="0.4"/>
+            
+            <!-- Gradients -->
+            <defs>
+                <linearGradient id="blueGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#00d9ff;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#0066ff;stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="orangeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ff9a56;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#ff6b35;stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="pinkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ff6b9d;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#ff006e;stop-opacity:1" />
+                </linearGradient>
+                <radialGradient id="cyanGradient">
+                    <stop offset="0%" style="stop-color:#00f0ff;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#00d9ff;stop-opacity:0.5" />
+                </radialGradient>
+            </defs>
+        </svg>
+    </div>
+    
+    <!-- Dashboard Cards -->
+    <div class="dashboard-cards">
+        <!-- Assessment & Diagnostics Card -->
+        <div class="info-card">
+            <h3>Assessment & Diagnostics</h3>
+            
+            <div class="risk-indicator">
+                <div class="risk-icon">📊</div>
+                <div class="risk-text">
+                    <h4>Schizophrenia Risk:</h4>
+                    <div class="risk-status">Ready to Analyze</div>
                 </div>
+            </div>
+            
+            <div class="datasets-info">
+                EEG Datasets Analyzed: <strong>Upload to Begin</strong>
             </div>
         </div>
         
-        <!-- Sample Data Info -->
-        <div class="card mt-3">
-            <div class="card-body">
-                <h6>📁 Need sample data?</h6>
-                <p class="small mb-0">
-                    Don't have an EEG file? You can generate sample CSV data with these Python libraries or 
-                    use publicly available EEG datasets. The file should contain time-series EEG signal data.
-                </p>
-            </div>
+        <!-- Neural Marker Deviations Card -->
+        <div class="info-card">
+            <h3>Neural Marker Deviations</h3>
+            <ul class="marker-list">
+                <li>Fronto-Temporal Dysregulation</li>
+                <li>Theta/Alpha Wave Imbalance</li>
+                <li>Reduced Functional Connectivity</li>
+                <li>Dopaminergic Pathway Anomalies</li>
+            </ul>
         </div>
+    </div>
+    
+    <!-- Preventative Strategies Card -->
+    <div class="strategies-card">
+        <div class="info-card">
+            <h3>Preventative Strategies</h3>
+            <ul class="strategies-list">
+                <li>Mindfulness & Meditation</li>
+                <li>Social Cognitive Therapy (SCT)</li>
+                <li>Regular Physical Activity</li>
+                <li>Stress Management Techniques</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Scan EEG Button -->
+    <div class="scan-button-container">
+        <button class="btn-cyan" onclick="openUploadModal()">SCAN EEG</button>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="uploadModal" class="upload-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Upload EEG Data</h2>
+            <button class="close-modal" onclick="closeUploadModal()">&times;</button>
+        </div>
+        
+        <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+            <!-- Patient Information -->
+            <div class="form-group">
+                <label for="patient_name">Patient Name</label>
+                <input type="text" class="form-control" id="patient_name" name="patient_name" placeholder="Enter patient name" required>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="patient_age">Age</label>
+                    <input type="number" class="form-control" id="patient_age" name="patient_age" placeholder="Age" min="1" max="120" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="patient_gender">Gender</label>
+                    <select class="form-control" id="patient_gender" name="patient_gender" required>
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- File Upload -->
+            <div class="form-group">
+                <label>EEG Data File</label>
+                <div class="file-upload-area" id="dropArea">
+                    <div class="upload-icon">📁</div>
+                    <h5 style="margin-bottom: 0.5rem;">Drag & drop your EEG file here</h5>
+                    <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">or click to browse</p>
+                    <input type="file" class="d-none" id="eeg_file" name="eeg_file" accept=".csv,.edf,.bdf" required>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 1rem;">Supported: CSV, EDF, BDF (Max 16 MB)</p>
+                </div>
+                
+                <div id="fileInfo" class="alert alert-success mt-3" style="display: none;">
+                    <strong>File selected:</strong> <span id="fileName"></span>
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="btn-cyan w-100" id="submitBtn">
+                <span id="btnText">Analyze EEG Data</span>
+                <span id="btnSpinner" style="display: none;">Processing...</span>
+            </button>
+        </form>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
+    function openUploadModal() {
+        document.getElementById('uploadModal').classList.add('active');
+    }
+    
+    function closeUploadModal() {
+        document.getElementById('uploadModal').classList.remove('active');
+    }
+    
     // File upload handling
     const dropArea = document.getElementById('dropArea');
     const fileInput = document.getElementById('eeg_file');
@@ -157,10 +510,8 @@
     const btnText = document.getElementById('btnText');
     const btnSpinner = document.getElementById('btnSpinner');
     
-    // Click to upload
     dropArea.addEventListener('click', () => fileInput.click());
     
-    // Drag and drop events
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
         dropArea.addEventListener(eventName, preventDefaults, false);
     });
@@ -196,15 +547,21 @@
     function handleFiles(files) {
         if (files.length > 0) {
             fileName.textContent = files[0].name;
-            fileInfo.classList.remove('d-none');
+            fileInfo.style.display = 'block';
         }
     }
     
-    // Form submission
     uploadForm.addEventListener('submit', () => {
-        btnText.classList.add('d-none');
-        btnSpinner.classList.remove('d-none');
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline';
         submitBtn.disabled = true;
+    });
+    
+    // Close modal on ESC key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeUploadModal();
+        }
     });
 </script>
 {% endblock %}
