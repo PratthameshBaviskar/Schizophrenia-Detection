@@ -1,234 +1,385 @@
 {% extends "base.html" %}
 
-{% block title %}Analysis Results - EEG Schizophrenia Detection{% endblock %}
+{% block title %}Analysis Results - COGNISCAN PRO{% endblock %}
 
 {% block extra_css %}
 <style>
+    .results-header {
+        text-align: center;
+        padding: 2rem 1rem 1rem;
+    }
+    
+    .results-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--cyan-primary);
+        margin-bottom: 0.5rem;
+    }
+    
     .results-container {
         max-width: 1200px;
         margin: 0 auto;
+        padding: 0 1rem 2rem;
     }
     
-    .risk-badge {
-        font-size: 1.2rem;
-        padding: 0.5rem 1.5rem;
-        border-radius: 25px;
+    .patient-info-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(0, 217, 255, 0.15);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .patient-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+    
+    .patient-info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .patient-info-label {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .patient-info-value {
+        color: var(--text-primary);
+        font-size: 1rem;
         font-weight: 600;
     }
     
-    .risk-low {
-        background-color: #d4edda;
-        color: #155724;
-    }
-    
-    .risk-moderate {
-        background-color: #fff3cd;
-        color: #856404;
-    }
-    
-    .risk-high {
-        background-color: #f8d7da;
-        color: #721c24;
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
     }
     
     .stat-card {
+        background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(0, 102, 255, 0.1) 100%);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: 16px;
+        padding: 2rem 1.5rem;
         text-align: center;
-        padding: 1.5rem;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        margin-bottom: 1rem;
+        transition: all 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 217, 255, 0.2);
     }
     
     .stat-value {
         font-size: 2.5rem;
-        font-weight: bold;
-        margin: 0;
+        font-weight: 800;
+        color: var(--cyan-primary);
+        margin-bottom: 0.5rem;
     }
     
     .stat-label {
+        color: var(--text-secondary);
         font-size: 0.9rem;
-        opacity: 0.9;
-        margin-top: 0.5rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .risk-badge {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .risk-low {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4caf50;
+        border: 1px solid #4caf50;
+    }
+    
+    .risk-moderate {
+        background: rgba(255, 152, 0, 0.2);
+        color: #ff9800;
+        border: 1px solid #ff9800;
+    }
+    
+    .risk-high {
+        background: rgba(244, 67, 54, 0.2);
+        color: #f44336;
+        border: 1px solid #f44336;
+    }
+    
+    .analysis-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(0, 217, 255, 0.15);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .analysis-card h3 {
+        color: var(--text-primary);
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
     }
     
     .chart-container {
         position: relative;
         height: 300px;
-        margin-bottom: 1rem;
+        margin-top: 1rem;
+        background: var(--bg-card-light);
+        border-radius: 12px;
+        padding: 1rem;
     }
     
-    @media print {
-        .no-print {
-            display: none !important;
+    .interpretation-text {
+        color: var(--text-primary);
+        line-height: 1.6;
+        padding: 1rem;
+        background: var(--bg-card-light);
+        border-left: 4px solid var(--cyan-primary);
+        border-radius: 8px;
+    }
+    
+    .band-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    
+    .band-table th,
+    .band-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid rgba(139, 157, 195, 0.1);
+    }
+    
+    .band-table th {
+        color: var(--cyan-primary);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .band-table td {
+        color: var(--text-primary);
+    }
+    
+    .band-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 2rem 0;
+    }
+    
+    .btn-action {
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-primary-action {
+        background: var(--cyan-primary);
+        color: var(--bg-dark);
+    }
+    
+    .btn-primary-action:hover {
+        background: #00f0ff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 217, 255, 0.3);
+    }
+    
+    .btn-secondary-action {
+        background: var(--bg-card);
+        color: var(--text-primary);
+        border: 1px solid rgba(0, 217, 255, 0.3);
+    }
+    
+    .btn-secondary-action:hover {
+        background: var(--bg-card-light);
+        border-color: var(--cyan-primary);
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
         }
         
-        .chart-container {
-            page-break-inside: avoid;
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-action {
+            width: 100%;
+            justify-content: center;
         }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container results-container">
-    <!-- Header -->
-    <div class="text-center mb-4">
-        <h2>EEG Analysis Results</h2>
-        <p class="text-muted">Schizophrenia Risk Assessment Report</p>
-    </div>
-    
+<div class="results-header">
+    <h1>📊 EEG Analysis Complete</h1>
+    <p style="color: var(--text-secondary);">Comprehensive Neural Assessment Report</p>
+</div>
+
+<div class="results-container">
     <!-- Patient Information -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Patient Information</h5>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-3">
-                    <strong>Name:</strong> {{ patient.name }}
-                </div>
-                <div class="col-md-2">
-                    <strong>Age:</strong> {{ patient.age }}
-                </div>
-                <div class="col-md-2">
-                    <strong>Gender:</strong> {{ patient.gender }}
-                </div>
-                <div class="col-md-3">
-                    <strong>Analysis Date:</strong> {{ patient.date }}
-                </div>
-                <div class="col-md-2">
-                    <strong>Duration:</strong> {{ "%.1f"|format(preprocessed.duration) }}s
-                </div>
+    <div class="patient-info-card">
+        <h3 style="color: var(--cyan-primary); font-size: 1rem; font-weight: 600; margin-bottom: 1rem; text-transform: uppercase;">Patient Information</h3>
+        <div class="patient-info-grid">
+            <div class="patient-info-item">
+                <span class="patient-info-label">Name</span>
+                <span class="patient-info-value">{{ patient.name }}</span>
+            </div>
+            <div class="patient-info-item">
+                <span class="patient-info-label">Age</span>
+                <span class="patient-info-value">{{ patient.age }} years</span>
+            </div>
+            <div class="patient-info-item">
+                <span class="patient-info-label">Gender</span>
+                <span class="patient-info-value">{{ patient.gender }}</span>
+            </div>
+            <div class="patient-info-item">
+                <span class="patient-info-label">Analysis Date</span>
+                <span class="patient-info-value">{{ patient.date }}</span>
+            </div>
+            <div class="patient-info-item">
+                <span class="patient-info-label">Recording Duration</span>
+                <span class="patient-info-value">{{ "%.1f"|format(preprocessed.duration) }}s</span>
+            </div>
+            <div class="patient-info-item">
+                <span class="patient-info-label">Channels</span>
+                <span class="patient-info-value">{{ preprocessed.n_channels }}</span>
             </div>
         </div>
     </div>
     
-    <!-- Key Results -->
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                <p class="stat-value">{{ analysis.probability }}%</p>
-                <p class="stat-label">Risk Probability</p>
-            </div>
+    <!-- Key Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ analysis.probability }}%</div>
+            <div class="stat-label">Risk Probability</div>
         </div>
-        <div class="col-md-4">
-            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                <p class="stat-value">{{ analysis.confidence }}%</p>
-                <p class="stat-label">Model Confidence</p>
-            </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ analysis.confidence }}%</div>
+            <div class="stat-label">Model Confidence</div>
         </div>
-        <div class="col-md-4">
-            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                <div class="stat-value" style="font-size: 1.5rem;">
-                    {% if analysis.severity == "Low Risk" %}
-                        <span class="risk-badge risk-low">{{ analysis.severity }}</span>
-                    {% elif analysis.severity == "Moderate Risk" %}
-                        <span class="risk-badge risk-moderate">{{ analysis.severity }}</span>
-                    {% else %}
-                        <span class="risk-badge risk-high">{{ analysis.severity }}</span>
-                    {% endif %}
-                </div>
-                <p class="stat-label">Risk Level</p>
+        <div class="stat-card">
+            <div class="stat-value" style="font-size: 1.5rem;">
+                {% if analysis.severity == "Low Risk" %}
+                    <span class="risk-badge risk-low">{{ analysis.severity }}</span>
+                {% elif analysis.severity == "Moderate Risk" %}
+                    <span class="risk-badge risk-moderate">{{ analysis.severity }}</span>
+                {% else %}
+                    <span class="risk-badge risk-high">{{ analysis.severity }}</span>
+                {% endif %}
             </div>
+            <div class="stat-label">Assessment Level</div>
         </div>
     </div>
     
     <!-- Clinical Interpretation -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Clinical Interpretation</h5>
-        </div>
-        <div class="card-body">
-            <p class="mb-0">{{ analysis.interpretation }}</p>
+    <div class="analysis-card">
+        <h3>Clinical Interpretation</h3>
+        <div class="interpretation-text">
+            {{ analysis.interpretation }}
         </div>
     </div>
     
-    <!-- EEG Signal Visualization -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">EEG Signal Waveform</h5>
-        </div>
-        <div class="card-body">
-            <div class="chart-container">
-                <canvas id="signalChart"></canvas>
-            </div>
+    <!-- EEG Signal Waveform -->
+    <div class="analysis-card">
+        <h3>EEG Signal Waveform</h3>
+        <div class="chart-container">
+            <canvas id="signalChart"></canvas>
         </div>
     </div>
     
     <!-- Frequency Band Analysis -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Frequency Band Power Distribution</h5>
+    <div class="analysis-card">
+        <h3>Frequency Band Power Distribution</h3>
+        <div class="chart-container">
+            <canvas id="bandChart"></canvas>
         </div>
-        <div class="card-body">
-            <div class="chart-container">
-                <canvas id="bandChart"></canvas>
-            </div>
-            
-            <!-- Band Power Table -->
-            <div class="table-responsive mt-3">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Frequency Band</th>
-                            <th>Frequency Range</th>
-                            <th>Power (μV²)</th>
-                            <th>Relative Power</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for band, power in analysis.band_powers.items() %}
-                        <tr>
-                            <td><strong>{{ band }}</strong></td>
-                            <td>
-                                {% if band == "Delta" %}0.5 - 4 Hz
-                                {% elif band == "Theta" %}4 - 8 Hz
-                                {% elif band == "Alpha" %}8 - 13 Hz
-                                {% elif band == "Beta" %}13 - 30 Hz
-                                {% elif band == "Gamma" %}30 - 50 Hz
-                                {% endif %}
-                            </td>
-                            <td>{{ "%.2e"|format(power) }}</td>
-                            <td>{{ "%.1f"|format(analysis.normalized_bands[band] * 100) }}%</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        
+        <table class="band-table">
+            <thead>
+                <tr>
+                    <th>Frequency Band</th>
+                    <th>Range</th>
+                    <th>Power (μV²)</th>
+                    <th>Relative Power</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for band, power in analysis.band_powers.items() %}
+                <tr>
+                    <td><strong>{{ band }}</strong></td>
+                    <td>
+                        {% if band == "Delta" %}0.5 - 4 Hz
+                        {% elif band == "Theta" %}4 - 8 Hz
+                        {% elif band == "Alpha" %}8 - 13 Hz
+                        {% elif band == "Beta" %}13 - 30 Hz
+                        {% elif band == "Gamma" %}30 - 50 Hz
+                        {% endif %}
+                    </td>
+                    <td>{{ "%.2e"|format(power) }}</td>
+                    <td>{{ "%.1f"|format(analysis.normalized_bands[band] * 100) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
     
     <!-- Power Spectrum -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Power Spectrum Analysis</h5>
-        </div>
-        <div class="card-body">
-            <div class="chart-container">
-                <canvas id="spectrumChart"></canvas>
-            </div>
+    <div class="analysis-card">
+        <h3>Power Spectrum Analysis</h3>
+        <div class="chart-container">
+            <canvas id="spectrumChart"></canvas>
         </div>
     </div>
     
     <!-- Action Buttons -->
-    <div class="card no-print">
-        <div class="card-body text-center">
-            <a href="{{ url_for('download_report') }}" class="btn btn-primary btn-lg me-2">
-                📄 Download PDF Report
-            </a>
-            <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">
-                🔄 Analyze Another File
-            </a>
-            <button onclick="window.print()" class="btn btn-outline-secondary btn-lg">
-                🖨️ Print Results
-            </button>
-        </div>
+    <div class="action-buttons no-print">
+        <a href="{{ url_for('download_report') }}" class="btn-action btn-primary-action">
+            📄 Download PDF Report
+        </a>
+        <a href="{{ url_for('index') }}" class="btn-action btn-secondary-action">
+            🔄 New Analysis
+        </a>
+        <button onclick="window.print()" class="btn-action btn-secondary-action">
+            🖨️ Print Results
+        </button>
     </div>
     
     <!-- Disclaimer -->
-    <div class="alert alert-warning mt-3" role="alert">
-        <strong>⚠️ Important Disclaimer:</strong> This analysis is for research and educational purposes only. 
+    <div class="alert alert-warning">
+        <strong>⚠️ Medical Disclaimer:</strong> This analysis is for research and educational purposes only. 
         Results should be interpreted by qualified healthcare professionals and should not be used as the sole 
         basis for clinical diagnosis. Schizophrenia diagnosis requires comprehensive evaluation by trained psychiatrists.
     </div>
@@ -238,7 +389,9 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    // Fetch chart data from API
+    Chart.defaults.color = '#8b9dc3';
+    Chart.defaults.borderColor = 'rgba(139, 157, 195, 0.1)';
+    
     fetch('/api/chart_data')
         .then(response => response.json())
         .then(data => {
@@ -251,26 +404,29 @@
                     datasets: [{
                         label: 'EEG Signal',
                         data: data.signal.amplitude,
-                        borderColor: '#2c3e50',
-                        borderWidth: 1,
+                        borderColor: '#00d9ff',
+                        borderWidth: 1.5,
                         fill: false,
-                        pointRadius: 0
+                        pointRadius: 0,
+                        tension: 0.1
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false },
-                        title: { display: false }
+                        legend: { display: false }
                     },
                     scales: {
                         x: {
-                            title: { display: true, text: 'Time (seconds)' },
-                            ticks: { maxTicksLimit: 10 }
+                            title: { display: true, text: 'Time (seconds)', color: '#00d9ff' },
+                            ticks: { maxTicksLimit: 10, color: '#8b9dc3' },
+                            grid: { color: 'rgba(139, 157, 195, 0.1)' }
                         },
                         y: {
-                            title: { display: true, text: 'Amplitude (μV)' }
+                            title: { display: true, text: 'Amplitude (μV)', color: '#00d9ff' },
+                            ticks: { color: '#8b9dc3' },
+                            grid: { color: 'rgba(139, 157, 195, 0.1)' }
                         }
                     }
                 }
@@ -286,18 +442,18 @@
                         label: 'Power (μV²)',
                         data: data.bands.values,
                         backgroundColor: [
-                            'rgba(52, 152, 219, 0.7)',
-                            'rgba(46, 204, 113, 0.7)',
-                            'rgba(155, 89, 182, 0.7)',
-                            'rgba(241, 196, 15, 0.7)',
-                            'rgba(231, 76, 60, 0.7)'
+                            'rgba(0, 217, 255, 0.6)',
+                            'rgba(76, 175, 80, 0.6)',
+                            'rgba(255, 152, 0, 0.6)',
+                            'rgba(244, 67, 54, 0.6)',
+                            'rgba(156, 39, 176, 0.6)'
                         ],
                         borderColor: [
-                            'rgb(52, 152, 219)',
-                            'rgb(46, 204, 113)',
-                            'rgb(155, 89, 182)',
-                            'rgb(241, 196, 15)',
-                            'rgb(231, 76, 60)'
+                            '#00d9ff',
+                            '#4caf50',
+                            '#ff9800',
+                            '#f44336',
+                            '#9c27b0'
                         ],
                         borderWidth: 2
                     }]
@@ -311,10 +467,14 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            title: { display: true, text: 'Power (μV²)' }
+                            title: { display: true, text: 'Power (μV²)', color: '#00d9ff' },
+                            ticks: { color: '#8b9dc3' },
+                            grid: { color: 'rgba(139, 157, 195, 0.1)' }
                         },
                         x: {
-                            title: { display: true, text: 'Frequency Band' }
+                            title: { display: true, text: 'Frequency Band', color: '#00d9ff' },
+                            ticks: { color: '#8b9dc3' },
+                            grid: { display: false }
                         }
                     }
                 }
@@ -329,11 +489,12 @@
                     datasets: [{
                         label: 'Power',
                         data: data.spectrum.power,
-                        borderColor: '#2c3e50',
-                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: '#00d9ff',
+                        backgroundColor: 'rgba(0, 217, 255, 0.2)',
                         borderWidth: 2,
                         fill: true,
-                        pointRadius: 0
+                        pointRadius: 0,
+                        tension: 0.3
                     }]
                 },
                 options: {
@@ -344,11 +505,14 @@
                     },
                     scales: {
                         x: {
-                            title: { display: true, text: 'Frequency (Hz)' },
-                            ticks: { maxTicksLimit: 10 }
+                            title: { display: true, text: 'Frequency (Hz)', color: '#00d9ff' },
+                            ticks: { maxTicksLimit: 10, color: '#8b9dc3' },
+                            grid: { color: 'rgba(139, 157, 195, 0.1)' }
                         },
                         y: {
-                            title: { display: true, text: 'Power' }
+                            title: { display: true, text: 'Power', color: '#00d9ff' },
+                            ticks: { color: '#8b9dc3' },
+                            grid: { color: 'rgba(139, 157, 195, 0.1)' }
                         }
                     }
                 }

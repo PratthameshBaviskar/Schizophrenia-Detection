@@ -1,24 +1,28 @@
 {% extends "base.html" %}
 
-{% block title %}About - EEG Schizophrenia Detection{% endblock %}
+{% block title %}About - COGNISCAN PRO{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 900px;">
+<div class="container" style="max-width: 900px; padding: 2rem 1rem;">
+    <div class="text-center mb-4">
+        <h1 style="color: var(--cyan-primary); font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">About COGNISCAN PRO</h1>
+        <p style="color: var(--text-secondary);">Advanced Neurological Insights & Wellness Platform</p>
+    </div>
+    
     <div class="card">
         <div class="card-header">
-            <h4 class="mb-0">About This Application</h4>
+            <h4 class="mb-0">Overview</h4>
         </div>
-        <div class="card-body">
-            <h5>Overview</h5>
+        <div style="padding: 1.5rem; color: var(--text-primary);">
             <p>
-                This web application uses electroencephalography (EEG) signal analysis and machine learning 
+                COGNISCAN PRO uses electroencephalography (EEG) signal analysis and machine learning 
                 to assess potential risk indicators associated with schizophrenia. The system analyzes 
                 brain wave patterns across different frequency bands to identify anomalies that may be 
                 associated with schizophrenia spectrum disorders.
             </p>
             
-            <h5 class="mt-4">How It Works</h5>
-            <ol>
+            <h5 class="mt-4" style="color: var(--cyan-primary);">How It Works</h5>
+            <ol style="line-height: 1.8;">
                 <li><strong>Data Upload:</strong> Users upload EEG recordings in CSV or EDF format</li>
                 <li><strong>Signal Processing:</strong> The system preprocesses and filters the EEG signals</li>
                 <li><strong>Feature Extraction:</strong> Frequency band powers are calculated (Delta, Theta, Alpha, Beta, Gamma)</li>
@@ -26,77 +30,73 @@
                 <li><strong>Report Generation:</strong> Comprehensive results with visualizations and recommendations</li>
             </ol>
             
-            <h5 class="mt-4">Frequency Bands Analyzed</h5>
-            <div class="table-responsive">
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Band</th>
-                            <th>Frequency Range</th>
-                            <th>Clinical Significance</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Delta (δ)</strong></td>
-                            <td>0.5 - 4 Hz</td>
-                            <td>Deep sleep, unconscious processing</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Theta (θ)</strong></td>
-                            <td>4 - 8 Hz</td>
-                            <td>Drowsiness, meditation, creativity</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Alpha (α)</strong></td>
-                            <td>8 - 13 Hz</td>
-                            <td>Relaxed wakefulness, closed eyes</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Beta (β)</strong></td>
-                            <td>13 - 30 Hz</td>
-                            <td>Active thinking, focus, anxiety</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Gamma (γ)</strong></td>
-                            <td>30 - 50 Hz</td>
-                            <td>High-level cognition, perception</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <h5 class="mt-4" style="color: var(--cyan-primary);">Frequency Bands Analyzed</h5>
+            <table class="table" style="color: var(--text-primary); margin-top: 1rem;">
+                <thead>
+                    <tr style="color: var(--cyan-primary);">
+                        <th>Band</th>
+                        <th>Frequency Range</th>
+                        <th>Clinical Significance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Delta (δ)</strong></td>
+                        <td>0.5 - 4 Hz</td>
+                        <td>Deep sleep, unconscious processing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Theta (θ)</strong></td>
+                        <td>4 - 8 Hz</td>
+                        <td>Drowsiness, meditation, creativity</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Alpha (α)</strong></td>
+                        <td>8 - 13 Hz</td>
+                        <td>Relaxed wakefulness, closed eyes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Beta (β)</strong></td>
+                        <td>13 - 30 Hz</td>
+                        <td>Active thinking, focus, anxiety</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gamma (γ)</strong></td>
+                        <td>30 - 50 Hz</td>
+                        <td>High-level cognition, perception</td>
+                    </tr>
+                </tbody>
+            </table>
             
-            <h5 class="mt-4">Model Information</h5>
-            <div class="table-responsive">
-                <table class="table">
-                    <tr>
-                        <td><strong>Model Type:</strong></td>
-                        <td>{{ model_info.model_type }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Version:</strong></td>
-                        <td>{{ model_info.version }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Framework:</strong></td>
-                        <td>{{ model_info.framework }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Status:</strong></td>
-                        <td><span class="badge bg-success">{{ model_info.status }}</span></td>
-                    </tr>
-                </table>
-            </div>
+            <h5 class="mt-4" style="color: var(--cyan-primary);">Model Information</h5>
+            <table class="table" style="color: var(--text-primary); margin-top: 1rem;">
+                <tr>
+                    <td style="width: 200px;"><strong>Model Type:</strong></td>
+                    <td>{{ model_info.model_type }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Version:</strong></td>
+                    <td>{{ model_info.version }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Framework:</strong></td>
+                    <td>{{ model_info.framework }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Status:</strong></td>
+                    <td><span style="color: var(--green-accent); font-weight: 600;">{{ model_info.status }}</span></td>
+                </tr>
+            </table>
             
-            <h5 class="mt-4">Supported File Formats</h5>
-            <ul>
+            <h5 class="mt-4" style="color: var(--cyan-primary);">Supported File Formats</h5>
+            <ul style="line-height: 1.8;">
                 <li><strong>CSV:</strong> Comma-separated values with EEG signal data</li>
                 <li><strong>EDF:</strong> European Data Format (standard medical EEG format)</li>
                 <li><strong>BDF:</strong> BioSemi Data Format</li>
             </ul>
             
-            <div class="alert alert-info mt-4">
-                <h6><strong>📚 Research Background</strong></h6>
+            <div class="alert alert-info mt-4" style="background: rgba(0, 217, 255, 0.1); border: 1px solid rgba(0, 217, 255, 0.3);">
+                <h6 style="color: var(--cyan-primary);"><strong>📚 Research Background</strong></h6>
                 <p class="mb-0 small">
                     Research has shown that individuals with schizophrenia often exhibit distinct EEG patterns, 
                     including increased slow-wave activity (delta/theta), reduced alpha power, and altered 
@@ -104,8 +104,8 @@
                 </p>
             </div>
             
-            <div class="alert alert-warning mt-3">
-                <h6><strong>⚠️ Important Limitations</strong></h6>
+            <div class="alert alert-warning mt-3" style="background: rgba(255, 152, 0, 0.1); border: 1px solid rgba(255, 152, 0, 0.3);">
+                <h6 style="color: #ff9800;"><strong>⚠️ Important Limitations</strong></h6>
                 <ul class="mb-0 small">
                     <li>This tool is for research and educational purposes only</li>
                     <li>Results should NOT be used for clinical diagnosis</li>
@@ -119,13 +119,12 @@
     
     <div class="card mt-3">
         <div class="card-header">
-            <h5 class="mb-0">Technical Details</h5>
+            <h5 class="mb-0">Technical Stack</h5>
         </div>
-        <div class="card-body">
-            <h6>Technology Stack</h6>
-            <ul>
+        <div style="padding: 1.5rem; color: var(--text-primary);">
+            <ul style="line-height: 1.8;">
                 <li><strong>Backend:</strong> Flask (Python web framework)</li>
-                <li><strong>Signal Processing:</strong> SciPy, NumPy</li>
+                <li><strong>Signal Processing:</strong> SciPy, NumPy, Pandas</li>
                 <li><strong>EEG Processing:</strong> MNE-Python</li>
                 <li><strong>Machine Learning:</strong> TensorFlow</li>
                 <li><strong>Visualization:</strong> Matplotlib, Chart.js</li>
@@ -136,7 +135,7 @@
     </div>
     
     <div class="text-center mt-4 mb-4">
-        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+        <a href="{{ url_for('index') }}" class="btn-cyan">
             🔬 Start Analysis
         </a>
     </div>
