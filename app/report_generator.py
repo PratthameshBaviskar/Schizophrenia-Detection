@@ -54,7 +54,7 @@ class ReportGenerator:
         
         # Body text
         self.styles.add(ParagraphStyle(
-            name='BodyText',
+            name='CustomBodyText',
             parent=self.styles['Normal'],
             fontSize=11,
             spaceAfter=12,
@@ -302,7 +302,7 @@ class ReportGenerator:
         )
         
         for rec in recommendations:
-            story.append(Paragraph(rec, self.styles['BodyText']))
+            story.append(Paragraph(rec, self.styles['CustomBodyText']))
         
         story.append(Spacer(1, 0.3*inch))
         
@@ -316,7 +316,7 @@ class ReportGenerator:
         criteria. Schizophrenia diagnosis requires comprehensive evaluation by trained psychiatrists 
         and cannot be determined by EEG analysis alone.
         """
-        story.append(Paragraph(disclaimer_text, self.styles['BodyText']))
+        story.append(Paragraph(disclaimer_text, self.styles['CustomBodyText']))
         
         # Footer
         story.append(Spacer(1, 0.3*inch))

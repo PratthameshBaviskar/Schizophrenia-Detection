@@ -9,3 +9,13 @@ mne==1.5.1
 reportlab==4.0.7
 Pillow==10.1.0
 Werkzeug==3.0.1
+Flask
+matplotlib
+mne
+numpy
+pandas
+Pillow
+plotly
+reportlab
+scipy
+tensorflow
